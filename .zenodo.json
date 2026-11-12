@@ -1,0 +1,27 @@
+{
+  "title": "<Project name>",
+  "description": "<One-paragraph description of the project and its intended use.>",
+  "upload_type": "software",
+  "access_right": "open",
+  "license": "mit",
+  "language": "eng",
+  "creators": [
+    {
+      "name": "Lastname, Firstname",
+      "orcid": "<ORCID iD, or delete this line - optional>",
+      "affiliation": "<Institution>"
+    }
+  ],
+  "contributors": [
+    {
+      "name": "Lastname, Firstname",
+      "affiliation": "<Institution>",
+      "type": "ProjectMember"
+    }
+  ],
+  "keywords": ["CVDLINK", "cardiovascular"],
+  "grants": [
+    { "id": "10.13039/501100000780::101137278" }
+  ],
+  "communities": [{ "identifier": "cvdlink" }]
+}
