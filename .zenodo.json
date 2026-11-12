@@ -1,21 +1,26 @@
 {
-  "title": "<Project name>",
-  "description": "<One-paragraph description of the project and its intended use.>",
+  "title": "Long-ECG-Harmonizer",
+  "description": "The Long ECG Harmonization Tool is implemented as a standalone desktop application in Python. It accepts long ECG recordings in .edf, .gdf, HDF5, or WFDB format and exports a harmonized HDF5 file containing signal quality annotations.",
   "upload_type": "software",
   "access_right": "open",
   "license": "mit",
   "language": "eng",
   "creators": [
     {
-      "name": "Lastname, Firstname",
-      "orcid": "<ORCID iD, or delete this line - optional>",
-      "affiliation": "<Institution>"
+      "name": "Vitkauskas, Emilis",
+      "orcid": "<0009-0009-3540-7859>",
+      "affiliation": "<Kaunas University of Technology>"
+    },
+    {
+      "name": "Marozas, Vaidotas",
+      "orcid": "<0009-0007-5738-8228>",
+      "affiliation": "<Kaunas University of Technology>"
     }
   ],
   "contributors": [
     {
-      "name": "Lastname, Firstname",
-      "affiliation": "<Institution>",
+      "name": "Augustauskas, Rytis",
+      "affiliation": "<Kaunas University of Technology>",
       "type": "ProjectMember"
     }
   ],

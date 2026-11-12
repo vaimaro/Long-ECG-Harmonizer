@@ -1,13 +1,10 @@
-# <Project name>
+# Long-ECG-Harmonizer
 
-> Created from the CVDLINK **repo-template**. Fill in the placeholders below, then work
-> through [PUBLISHING.md](PUBLISHING.md) to release this project to Zenodo → OpenAIRE → EOSC.
-> Adapt the sections to your output — add, rename or remove them as needed. Delete this note once
-> everything is published (PUBLISHING.md stage 7).
+The Long ECG Harmoniser is a comprehensive ECG signal processing application that provides quality assessment, visualization, and format conversion for electrocardiogram data. The application features a user-friendly GUI interface.
 
 ## What it is
 
-<2–5 sentences: what this is (tool, dataset, …), and its intended use.>
+This tool is implemented as a standalone desktop application in Python. It accepts long ECG recordings in .edf, .gdf, HDF5, or WFDB format and exports a harmonized HDF5 file containing the original ECG signal, R peak locations, signal quality annotations and collected metadata.
 
 ## Status
 
@@ -15,15 +12,38 @@
 
 ## Usage
 
-<How to install and run it — or, for a dataset, what the files contain and how to read them.
-Add subheadings if it helps, e.g. *Inputs / outputs* for a tool:>
+### 1. Download the repository
 
-- **Input:** <what it takes in>
-- **Output:** <what it produces>
+Clone the repository using Git:
+
+```bash
+git clone https://github.com/vaimaro/Long-ECG-Harmonizer.git
+```
+
+Alternatively, download the repository as a ZIP file from GitHub and extract it.
+
+### 2. Run the installer
+
+Run `install.exe` and follow the steps for complete installation
+
+### 3. Run the Long-ECG-Harmonizer application
+
+Open the application using the icon on the desktop:
+
+![Software Icon](lotus_icon.png)
+
+### 4. Test the application with the included file
+
+- **Input:** .edf, .gdf, .dat/.hea or .h5 files containing ECG signals
+- **Output:** 
+    - An .h5 file with the original ECG signal
+    - R peak locations 
+    - Signal quality class annotations (1='good', 2='moderate', 3='bad') for each beat
+    - Signal metadata
 
 ## Maintainer
 
-<Team or person> · <contact email>
+Emilis Vitkauskas · emilis.vitkauskas@ktu.lt
 
 ## How to cite
 
