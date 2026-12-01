@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "long-ecg-harmonizer"
+version = "0.7.0"
+description = "Beat-level ECG quality (Good/Medium/Bad) for long recordings and harmonized LEH-1.0 HDF5 export"
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.10,<3.13"
+authors = [{name = "Biomedical Engineering Institute, Kaunas University of Technology"}]
+dependencies = ["numpy>=1.26", "scipy>=1.11", "pandas>=2.0", "numba>=0.59", "h5py>=3.10",
+                "pyedflib>=0.1.36", "wfdb>=4.1", "PySide6-Essentials>=6.6,<6.9", "pyqtgraph>=0.13.7", "lightgbm>=4.0"]
+
+[project.scripts]
+leh = "long_ecg_harmonizer.cli:main"
+
+[project.gui-scripts]
+long-ecg-harmonizer = "long_ecg_harmonizer.app:main"
+
+[tool.setuptools.package-data]
+long_ecg_harmonizer = ["models/*", "resources/*"]
+
+[tool.setuptools.packages.find]
+include = ["long_ecg_harmonizer*"]

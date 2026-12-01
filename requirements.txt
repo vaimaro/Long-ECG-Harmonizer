@@ -1,0 +1,10 @@
+numpy>=1.26
+scipy>=1.11
+pandas>=2.0
+numba>=0.59
+h5py>=3.10
+pyedflib>=0.1.36
+wfdb>=4.1
+PySide6-Essentials>=6.6,<6.9
+pyqtgraph>=0.13.7
+lightgbm>=4.0
