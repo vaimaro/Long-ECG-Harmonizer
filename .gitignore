@@ -14,6 +14,7 @@ env/
 
 # Data & secrets — must never be published
 # (dataset repos: remove the data ignores below if the data itself is the published artifact)
+PUBLISHING.md
 data/
 *.csv
 *.parquet

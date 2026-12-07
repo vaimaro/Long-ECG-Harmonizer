@@ -1,0 +1,11 @@
+# Browser version (Docker): the core packages from requirements.txt without Qt, plus Panel/Bokeh.
+numpy>=1.26
+scipy>=1.11
+pandas>=2.0
+numba>=0.59
+h5py>=3.10
+pyedflib>=0.1.36
+wfdb>=4.1
+lightgbm>=4.0
+panel>=1.4,<2
+bokeh>=3.4,<4

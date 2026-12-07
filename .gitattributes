@@ -1,0 +1,5 @@
+# Shell scripts run inside Linux containers and on Linux/macOS hosts: keep LF line endings.
+*.sh text eol=lf
+Dockerfile text eol=lf
+# Windows batch files need CRLF.
+*.bat text eol=crlf

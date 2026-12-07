@@ -1,0 +1,53 @@
+services:
+  # Headless harmonization: `docker compose run --rm leh`
+  leh:
+    build:
+      context: .
+      target: cli
+    image: long-ecg-harmonizer:0.7.0
+    # Recordings go in ./data/in; harmonized LEH-1.0 files are written to ./data/out.
+    volumes:
+      - ./data:/data
+    command: ["harmonize", "/data/in", "--out", "/data/out"]
+
+  # Desktop application in the browser: `docker compose up leh-gui`, then open
+  # http://localhost:6080/vnc.html?autoconnect=1&resize=scale
+  leh-gui:
+    build:
+      context: .
+      target: gui
+    image: long-ecg-harmonizer-gui:0.7.0
+    profiles: ["gui"]
+    ports:
+      - "127.0.0.1:6080:6080"
+    environment:
+      VNC_PASSWORD: ${VNC_PASSWORD:-}
+    # ./data appears as /data in the application's file dialogs.
+    volumes:
+      - ./data:/data
+      - leh-settings:/home/leh/.config
+      - leh-numba-cache:/home/leh/.cache/numba
+
+  # The application in the browser: `docker compose up leh-web`, then open http://localhost:5006
+  leh-web:
+    build:
+      context: .
+      target: web
+    image: long-ecg-harmonizer-web:0.7.0
+    profiles: ["web"]
+    ports:
+      - "127.0.0.1:5006:5006"
+    # Recordings anywhere under ./data are listed; exports and uploads are written there too.
+    volumes:
+      - ./data:/data
+      - leh-web-settings:/home/leh/.config
+      - leh-numba-cache:/home/leh/.cache/numba
+
+# Same volumes as leh-docker.bat / leh-docker.sh, so settings and the compiled cache are shared.
+volumes:
+  leh-settings:
+    name: leh-settings
+  leh-numba-cache:
+    name: leh-numba-cache
+  leh-web-settings:
+    name: leh-web-settings
