@@ -1,10 +1,10 @@
 # Long ECG Harmonizer in a container. Three targets share one base:
 #
 #   web            the application in the browser (Panel), with the features of the desktop application
-#     Easiest: run leh-docker.bat (Windows) or ./leh-docker.sh (Linux/macOS), or `docker compose up leh-web`.
+#     Easiest: run docker\leh-docker.bat (Windows) or ./docker/leh-docker.sh (Linux/macOS), or `docker compose up leh-web`.
 #     By hand:  see the web stage below.
 #
-#   gui            the original Qt desktop application, on a host X11 display (./leh-docker.sh --x11)
+#   gui            the original Qt desktop application, on a host X11 display (./docker/leh-docker.sh --x11)
 #                  or streamed to a browser with noVNC (`docker compose up leh-gui`,
 #                  then open http://localhost:6080/vnc.html?autoconnect=1&resize=scale)
 #
@@ -74,7 +74,7 @@ ENTRYPOINT ["leh-gui"]
 #   docker run --rm -p 127.0.0.1:5006:5006 -v "$PWD/data:/data" long-ecg-harmonizer-web
 #   then open http://localhost:5006
 FROM base AS web
-COPY requirements-web.txt .
+COPY docker/requirements-web.txt .
 RUN pip install --no-cache-dir -r requirements-web.txt
 COPY long_ecg_harmonizer ./long_ecg_harmonizer
 RUN mkdir -p /data /home/leh/.config /home/leh/.cache/numba \

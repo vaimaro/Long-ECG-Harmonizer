@@ -2,13 +2,14 @@
 # Long ECG Harmonizer in Docker, opened in your web browser.
 #   ./leh-docker.sh [--rebuild] [--stop] [--x11] [RECORDINGS_DIR]
 #
-#   RECORDINGS_DIR  host folder with recordings (default: ./data); listed in the Open dialog, exports go there
+#   RECORDINGS_DIR  host folder with recordings (default: <repository>/data); listed in the Open dialog, exports go there
 #   --rebuild       rebuild the image first (after updating the code)
 #   --stop          stop the running application
 #   --x11           Linux desktops only: run the original Qt desktop window on this X display instead
 # Environment: LEH_PORT (browser port, default 5006).
 set -e
-cd "$(dirname "$0")"
+START_DIR=$(pwd)
+cd "$(dirname "$0")/.."   # repository root (Dockerfile, data folder)
 
 PORT=${LEH_PORT:-5006}
 DATA=./data
@@ -21,7 +22,7 @@ while [ $# -gt 0 ]; do
         --rebuild) REBUILD=1 ;;
         --stop) docker stop long-ecg-harmonizer-web long-ecg-harmonizer-gui 2>/dev/null || true; exit 0 ;;
         -h|--help) sed -n '2,9p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
-        *) DATA=$1 ;;
+        *) case "$1" in /*) DATA=$1 ;; *) DATA=$START_DIR/$1 ;; esac ;;
     esac
     shift
 done
@@ -96,4 +97,4 @@ fi
 echo
 echo "Long ECG Harmonizer is running at $URL"
 echo "Recordings folder: $DATA"
-echo "It keeps running after you close the browser tab. To stop it: ./leh-docker.sh --stop"
+echo "It keeps running after you close the browser tab. To stop it: ./docker/leh-docker.sh --stop"

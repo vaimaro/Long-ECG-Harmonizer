@@ -1,18 +1,19 @@
 @echo off
 REM Long ECG Harmonizer in Docker, opened in your web browser.
-REM   leh-docker.bat                 recordings folder = .\data
+REM   leh-docker.bat                 recordings folder = <repository>\data
 REM   leh-docker.bat D:\ecg          recordings folder = D:\ecg (listed in the Open dialog; exports go there too)
 REM   leh-docker.bat --rebuild       rebuild the image first (after updating the code)
 REM   leh-docker.bat --stop          stop the running application
 REM Needs Docker Desktop running. Set LEH_PORT to use another port than 5006.
 setlocal
-cd /d "%~dp0"
+REM Repository root, saved before "shift" changes %0
+set "ROOT=%~dp0.."
 
 set IMAGE=long-ecg-harmonizer-web:0.7.0
 set NAME=long-ecg-harmonizer-web
 if "%LEH_PORT%"=="" set LEH_PORT=5006
 set REBUILD=
-set DATA=%~dp0data
+set DATA=
 
 :args
 if "%~1"=="" goto argsdone
@@ -20,6 +21,9 @@ if /i "%~1"=="--rebuild" (set REBUILD=1) else if /i "%~1"=="--stop" (docker stop
 shift
 goto args
 :argsdone
+REM Work from the repository root (Dockerfile, data folder); arguments are already resolved.
+cd /d "%ROOT%"
+if not defined DATA set "DATA=%CD%\data"
 
 docker info >nul 2>&1 || (echo Docker is not running. Start Docker Desktop and try again. & pause & exit /b 1)
 
@@ -57,5 +61,5 @@ start "" "%URL%"
 echo.
 echo Long ECG Harmonizer is running at %URL%
 echo Recordings folder: %DATA%
-echo It keeps running after you close the browser tab. To stop it: leh-docker.bat --stop
+echo It keeps running after you close the browser tab. To stop it: docker\leh-docker.bat --stop
 endlocal

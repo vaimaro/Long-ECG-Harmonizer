@@ -43,7 +43,7 @@ services:
       - leh-web-settings:/home/leh/.config
       - leh-numba-cache:/home/leh/.cache/numba
 
-# Same volumes as leh-docker.bat / leh-docker.sh, so settings and the compiled cache are shared.
+# Same volumes as docker/leh-docker.bat / docker/leh-docker.sh, so settings and the compiled cache are shared.
 volumes:
   leh-settings:
     name: leh-settings
