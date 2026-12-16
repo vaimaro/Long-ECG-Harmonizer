@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Windows Installer (MSI) package for Long ECG Harmonizer, built with WiX Toolset 6.
+  Built by installer\build_installer.bat, which passes:
+    -d Version=x.y.z      (from long_ecg_harmonizer/__init__.py)
+    -d AppDir=...         (the PyInstaller output folder <repository>\dist\LongECGHarmonizer)
+    -d ProjectDir=...     (repository root, no trailing backslash)
+  Keep UpgradeCode unchanged forever: it lets a newer MSI replace an older installation.
+-->
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs"
+     xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui">
+  <Package Name="Long ECG Harmonizer"
+           Manufacturer="Kaunas University of Technology"
+           Version="$(var.Version)"
+           UpgradeCode="53D73EB2-77B2-407F-93BB-139F79E8C8DD"
+           Scope="perMachine"
+           Compressed="yes">
+
+    <MajorUpgrade DowngradeErrorMessage="A newer version of [ProductName] is already installed." />
+    <MediaTemplate EmbedCab="yes" CompressionLevel="high" />
+
+    <!-- Icon in "Installed apps" and on the shortcut -->
+    <Icon Id="AppIcon.ico" SourceFile="$(var.ProjectDir)\long_ecg_harmonizer\resources\lotus_icon.ico" />
+    <Property Id="ARPPRODUCTICON" Value="AppIcon.ico" />
+
+    <StandardDirectory Id="ProgramFiles64Folder">
+      <Directory Id="INSTALLFOLDER" Name="Long ECG Harmonizer" />
+    </StandardDirectory>
+
+    <Feature Id="Main" Title="Long ECG Harmonizer" AllowAbsent="no">
+      <!-- Everything PyInstaller produced: the .exe, bundled Python, libraries, models -->
+      <Files Include="$(var.AppDir)\**" Directory="INSTALLFOLDER" />
+
+      <Component Id="StartMenuShortcut" Directory="ProgramMenuFolder">
+        <Shortcut Id="AppStartMenuShortcut"
+                  Name="Long ECG Harmonizer"
+                  Description="Beat-level ECG quality annotation and harmonized HDF5 export"
+                  Target="[INSTALLFOLDER]LongECGHarmonizer.exe"
+                  WorkingDirectory="INSTALLFOLDER"
+                  Icon="AppIcon.ico" />
+        <RegistryValue Root="HKCU" Key="Software\KTU-BMII\LongECGHarmonizer"
+                       Name="StartMenuShortcut" Type="integer" Value="1" KeyPath="yes" />
+      </Component>
+
+      <!-- Public desktop (all users), removed on uninstall -->
+      <Component Id="DesktopShortcut" Directory="DesktopFolder">
+        <Shortcut Id="AppDesktopShortcut"
+                  Name="Long ECG Harmonizer"
+                  Description="Beat-level ECG quality annotation and harmonized HDF5 export"
+                  Target="[INSTALLFOLDER]LongECGHarmonizer.exe"
+                  WorkingDirectory="INSTALLFOLDER"
+                  Icon="AppIcon.ico" />
+        <RegistryValue Root="HKCU" Key="Software\KTU-BMII\LongECGHarmonizer"
+                       Name="DesktopShortcut" Type="integer" Value="1" KeyPath="yes" />
+      </Component>
+    </Feature>
+
+    <!-- Standard wizard: Welcome, License, Install folder, Install, Finish -->
+    <ui:WixUI Id="WixUI_InstallDir" InstallDirectory="INSTALLFOLDER" />
+    <WixVariable Id="WixUILicenseRtf" Value="$(var.ProjectDir)\installer\License.rtf" />
+  </Package>
+</Wix>

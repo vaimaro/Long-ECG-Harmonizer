@@ -15,5 +15,7 @@ data/
 *.bdf
 *.spec
 *.bat
+*.msi
+installer/
 .git/
 .pytest_cache/

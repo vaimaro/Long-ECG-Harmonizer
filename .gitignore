@@ -23,5 +23,9 @@ secrets*
 # Exempt: evaluation results you mean to publish
 !results/**/*.csv
 
-# Windows installer (built on feature/installer; published as a GitHub release asset)
+# Build output (the .msi is published as a GitHub release asset, too large for the repository)
+build/
+dist/
+*.spec
 *.msi
+*.wixpdb
