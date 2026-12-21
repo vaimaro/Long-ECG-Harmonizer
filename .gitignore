@@ -15,6 +15,7 @@ env/
 
 # Data & secrets — must never be published
 # (dataset repos: remove the data ignores below if the data itself is the published artifact)
+PUBLISHING.md
 data/
 *.csv
 *.parquet
@@ -22,3 +23,6 @@ data/
 secrets*
 # Exempt: evaluation results you mean to publish
 !results/**/*.csv
+
+# Windows installer (built on feature/installer; published as a GitHub release asset)
+*.msi

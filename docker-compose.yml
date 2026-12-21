@@ -1,53 +1,53 @@
-# HTTP API, worker and Redis queue for running the harmonizer as a pipeline step.
-#   docker compose up --build -d     then open http://localhost:8000/docs
-#   docker compose up -d --scale worker=3     more jobs at the same time
-# Settings (environment, e.g. in a .env file next to this file):
-#   LEH_API_KEY            key clients send in the X-API-Key header (empty = no key; set it outside a test setup)
-#   LEH_API_PORT           port on this computer (default 8000)
-#   LEH_WORKER_PROCESSES   jobs per worker container at the same time (default 2; each uses a CPU core)
-#   LEH_JOB_TIME_LIMIT_S   a job running longer fails (default 14400 = 4 h)
-#   LEH_MAX_UPLOAD_MB      largest upload (default 4096)
-
-x-leh: &leh
-  build:
-    context: .
-    target: api
-  image: long-ecg-harmonizer-api:0.7.0
-  restart: unless-stopped
-  depends_on:
-    redis:
-      condition: service_healthy
-  environment:
-    LEH_BROKER_URL: redis://redis:6379/0
-    LEH_API_KEY: ${LEH_API_KEY:-}
-    LEH_JOB_TIME_LIMIT_S: ${LEH_JOB_TIME_LIMIT_S:-14400}
-    LEH_MAX_UPLOAD_MB: ${LEH_MAX_UPLOAD_MB:-4096}
-  volumes:
-    - leh-api-data:/data/api
-    - leh-numba-cache:/home/leh/.cache/numba
-
 services:
-  redis:
-    image: redis:7-alpine
-    restart: unless-stopped
-    healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
-      interval: 5s
-      retries: 10
+  # Headless harmonization: `docker compose run --rm leh`
+  leh:
+    build:
+      context: .
+      target: cli
+    image: long-ecg-harmonizer:0.7.0
+    # Recordings go in ./data/in; harmonized LEH-1.0 files are written to ./data/out.
     volumes:
-      - leh-redis:/data
+      - ./data:/data
+    command: ["harmonize", "/data/in", "--out", "/data/out"]
 
-  api:
-    <<: *leh
+  # Desktop application in the browser: `docker compose up leh-gui`, then open
+  # http://localhost:6080/vnc.html?autoconnect=1&resize=scale
+  leh-gui:
+    build:
+      context: .
+      target: gui
+    image: long-ecg-harmonizer-gui:0.7.0
+    profiles: ["gui"]
     ports:
-      - "127.0.0.1:${LEH_API_PORT:-8000}:8000"
+      - "127.0.0.1:6080:6080"
+    environment:
+      VNC_PASSWORD: ${VNC_PASSWORD:-}
+    # ./data appears as /data in the application's file dialogs.
+    volumes:
+      - ./data:/data
+      - leh-settings:/home/leh/.config
+      - leh-numba-cache:/home/leh/.cache/numba
 
-  worker:
-    <<: *leh
-    command: ["dramatiq", "long_ecg_harmonizer.api.tasks", "--processes", "${LEH_WORKER_PROCESSES:-2}",
-              "--threads", "1", "--queues", "leh"]
+  # The application in the browser: `docker compose up leh-web`, then open http://localhost:5006
+  leh-web:
+    build:
+      context: .
+      target: web
+    image: long-ecg-harmonizer-web:0.7.0
+    profiles: ["web"]
+    ports:
+      - "127.0.0.1:5006:5006"
+    # Recordings anywhere under ./data are listed; exports and uploads are written there too.
+    volumes:
+      - ./data:/data
+      - leh-web-settings:/home/leh/.config
+      - leh-numba-cache:/home/leh/.cache/numba
 
+# Same volumes as docker/leh-docker.bat / docker/leh-docker.sh, so settings and the compiled cache are shared.
 volumes:
-  leh-api-data:
+  leh-settings:
+    name: leh-settings
   leh-numba-cache:
-  leh-redis:
+    name: leh-numba-cache
+  leh-web-settings:
+    name: leh-web-settings

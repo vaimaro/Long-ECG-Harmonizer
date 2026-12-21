@@ -7,7 +7,8 @@ version corresponds to a GitHub release that is archived to Zenodo.
 ## [Unreleased]
 ### Added
 - HTTP API (FastAPI) with a background worker (Dramatiq, Redis): upload a recording, get back the
-  LEH-1.0 file with the signal, beat-level SQIs and quality classes. Runs with `docker compose up`.
+  LEH-1.0 file with the signal, beat-level SQIs and quality classes.
+  Runs with `docker compose -f docker/api.compose.yml up`.
 - HDF5 recordings in other layouts than LEH-1.0 can be opened (numeric datasets with a sampling-rate attribute).
 - Tests (`pytest`) for the API and the HDF5 reader.
 
