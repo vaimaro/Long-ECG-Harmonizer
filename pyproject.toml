@@ -13,6 +13,9 @@ authors = [{name = "Biomedical Engineering Institute, Kaunas University of Techn
 dependencies = ["numpy>=1.26", "scipy>=1.11", "pandas>=2.0", "numba>=0.59", "h5py>=3.10",
                 "pyedflib>=0.1.36", "wfdb>=4.1", "PySide6-Essentials>=6.6,<6.9", "pyqtgraph>=0.13.7", "lightgbm>=4.0"]
 
+[project.optional-dependencies]
+api = ["fastapi>=0.115", "uvicorn[standard]>=0.30", "python-multipart>=0.0.9", "dramatiq[redis]>=2.0,<3"]
+
 [project.scripts]
 leh = "long_ecg_harmonizer.cli:main"
 

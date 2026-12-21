@@ -1,0 +1,14 @@
+# API and worker (Docker): the analysis packages from requirements.txt without the desktop interface (Qt),
+# plus FastAPI and Dramatiq.
+numpy>=1.26
+scipy>=1.11
+pandas>=2.0
+numba>=0.59
+h5py>=3.10
+pyedflib>=0.1.36
+wfdb>=4.1
+lightgbm>=4.0
+fastapi>=0.115
+uvicorn[standard]>=0.30
+python-multipart>=0.0.9
+dramatiq[redis]>=2.0,<3

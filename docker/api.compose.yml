@@ -1,0 +1,58 @@
+# HTTP API, worker and Redis queue for running the harmonizer as a pipeline step.
+# Run from the repository folder:
+#   docker compose -f docker/api.compose.yml up --build -d     then open http://localhost:8000/docs
+#   docker compose -f docker/api.compose.yml up -d --scale worker=3     more jobs at the same time
+#   docker compose -f docker/api.compose.yml down     stop (jobs are kept in the leh-api-data volume)
+# Settings (environment variables, or a docker/.env file next to this file):
+#   LEH_API_KEY            key clients send in the X-API-Key header (empty = no key; set it outside a test setup)
+#   LEH_API_PORT           port on this computer (default 8000)
+#   LEH_WORKER_PROCESSES   jobs per worker container at the same time (default 2; each uses a CPU core)
+#   LEH_JOB_TIME_LIMIT_S   a job running longer fails (default 14400 = 4 h)
+#   LEH_MAX_UPLOAD_MB      largest upload (default 4096)
+
+name: long-ecg-harmonizer-api
+
+x-leh: &leh
+  build:
+    context: ..
+    dockerfile: Dockerfile
+    target: api
+  image: long-ecg-harmonizer-api:0.7.0
+  restart: unless-stopped
+  depends_on:
+    redis:
+      condition: service_healthy
+  environment:
+    LEH_BROKER_URL: redis://redis:6379/0
+    LEH_API_KEY: ${LEH_API_KEY:-}
+    LEH_JOB_TIME_LIMIT_S: ${LEH_JOB_TIME_LIMIT_S:-14400}
+    LEH_MAX_UPLOAD_MB: ${LEH_MAX_UPLOAD_MB:-4096}
+  volumes:
+    - leh-api-data:/data/api
+    - leh-numba-cache:/home/leh/.cache/numba
+
+services:
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      retries: 10
+    volumes:
+      - leh-redis:/data
+
+  api:
+    <<: *leh
+    ports:
+      - "127.0.0.1:${LEH_API_PORT:-8000}:8000"
+
+  worker:
+    <<: *leh
+    command: ["dramatiq", "long_ecg_harmonizer.api.tasks", "--processes", "${LEH_WORKER_PROCESSES:-2}",
+              "--threads", "1", "--queues", "leh"]
+
+volumes:
+  leh-api-data:
+  leh-numba-cache:
+  leh-redis:

@@ -1,4 +1,4 @@
-# Long ECG Harmonizer in a container. Three targets share one base:
+# Long ECG Harmonizer in a container. Four targets share one base:
 #
 #   web            the application in the browser (Panel), with the features of the desktop application
 #     Easiest: run docker\leh-docker.bat (Windows) or ./docker/leh-docker.sh (Linux/macOS), or `docker compose up leh-web`.
@@ -7,6 +7,9 @@
 #   gui            the original Qt desktop application, on a host X11 display (./docker/leh-docker.sh --x11)
 #                  or streamed to a browser with noVNC (`docker compose up leh-gui`,
 #                  then open http://localhost:6080/vnc.html?autoconnect=1&resize=scale)
+#
+#   api            HTTP API (FastAPI) and background worker (Dramatiq) for pipelines, one image for both
+#     `docker compose -f docker/api.compose.yml up --build -d`, then open http://localhost:8000/docs
 #
 #   cli (default)  headless harmonization
 #     docker build -t leh .
@@ -91,6 +94,27 @@ ENV NUMBA_CACHE_DIR=/home/leh/.cache/numba \
 VOLUME ["/home/leh/.config", "/home/leh/.cache/numba"]
 EXPOSE 5006
 ENTRYPOINT ["python", "-m", "long_ecg_harmonizer.web"]
+
+
+
+# ---------------------------------------------------------------- HTTP API and worker
+#   The API runs the default command (uvicorn); the worker runs
+#   `dramatiq long_ecg_harmonizer.api.tasks --processes 2 --threads 1 --queues leh` (see docker/api.compose.yml).
+FROM base AS api
+COPY docker/requirements-api.txt .
+RUN pip install --no-cache-dir -r requirements-api.txt
+COPY long_ecg_harmonizer ./long_ecg_harmonizer
+# /data/api: job folders, shared by the API and the workers (a volume).
+RUN mkdir -p /data/api /home/leh/.cache/numba \
+    && chown -R leh:leh /data /home/leh/.cache
+USER leh
+# dramatiq_queue_prefetch=1: a worker process takes one job at a time from the queue (Dramatiq's
+# default of 2 would make a second job wait behind the first one while another process is idle).
+ENV NUMBA_CACHE_DIR=/home/leh/.cache/numba \
+    LEH_API_DATA_DIR=/data/api \
+    dramatiq_queue_prefetch=1
+EXPOSE 8000
+CMD ["uvicorn", "long_ecg_harmonizer.api.app:app", "--host", "0.0.0.0", "--port", "8000"]
 
 
 # ---------------------------------------------------------------- headless CLI (default target)

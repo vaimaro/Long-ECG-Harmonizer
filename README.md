@@ -59,7 +59,30 @@ On a Linux desktop, `./docker/leh-docker.sh --x11` runs the original Qt desktop 
 
 Headless batch harmonization (no GUI): put recordings in `./data/in` and run `docker compose run --rm leh`. Results are written to `./data/out`.
 
-### 4. Test the application with the included file
+### 4. Run as an API (pipeline step)
+
+The API takes one recording, runs the harmonization, SQI calculation and quality classification in a background worker, and returns the LEH-1.0 HDF5 file for the next step. It is built with [FastAPI](https://fastapi.tiangolo.com) and [Dramatiq](https://dramatiq.io), with Redis as the job queue.
+
+Start it with [Docker](https://www.docker.com/products/docker-desktop/), from the repository folder: `docker compose -f docker/api.compose.yml up --build -d`. The API is then at <http://localhost:8000>, with interactive documentation at <http://localhost:8000/docs>. Set `LEH_API_KEY` (for example in a `docker/.env` file) to require a key; the other settings are listed at the top of `docker/api.compose.yml`. Run more jobs at the same time with `docker compose -f docker/api.compose.yml up -d --scale worker=3`, and stop it with `docker compose -f docker/api.compose.yml down`.
+
+| Request | What it does |
+|---|---|
+| `POST /jobs` | Upload the recording as multipart form field `files`: one `.h5`/`.hdf5`, `.edf`, `.bdf` or `.rec` file, or the `.hea` and `.dat` files of one WFDB record. Optional form fields: `lead` (name or index; default lead II or the first ECG lead), `classifier` (`rules` or `lgbm`), `include_sqi` (default `true`). Returns the job with its `id` (status 202). Files that cannot be read are rejected at once (422). |
+| `GET /jobs/{id}` | `state` (`queued`, `running`, `done`, `failed`), `progress` (0-1), and when done a `summary` (beats, hours Good/Medium/Bad) and any `validation_problems`; when failed, the `error`. |
+| `GET /jobs/{id}/result` | The LEH-1.0 file, when the state is `done` (409 before). |
+| `DELETE /jobs/{id}` | Removes the job and its files, once it is done or failed. |
+
+```sh
+curl -H "X-API-Key: $LEH_API_KEY" -F files=@S-0001.h5 -F classifier=rules http://localhost:8000/jobs
+curl -H "X-API-Key: $LEH_API_KEY" http://localhost:8000/jobs/<id>
+curl -H "X-API-Key: $LEH_API_KEY" -o S-0001_harm.h5 http://localhost:8000/jobs/<id>/result
+```
+
+The input is treated as already anonymised: its subject ID and dates are written to the output unchanged, so the next steps can link the files. HDF5 input can be an LEH-1.0 file or another layout: every numeric dataset with a sampling-rate attribute (`fs`, `sampling_rate`, `sample_rate`, `sampling_frequency` or `sfreq`) is read as a signal; the details (lead names, scaling, units) are in `long_ecg_harmonizer/io/hdf5_generic.py`.
+
+Without Docker: `pip install -r docker/requirements-api.txt`, start Redis, then run `uvicorn long_ecg_harmonizer.api.app:app` and, in a second terminal, `dramatiq long_ecg_harmonizer.api.tasks --processes 2 --threads 1 --queues leh` with the environment variable `dramatiq_queue_prefetch=1` (so each process takes one job at a time). Tests: `pip install -r requirements-dev.txt`, then `pytest`.
+
+### 5. Test the application with the included file
 
 - **Input:** 
     - .edf, .gdf, .dat/.hea or .h5 files containing ECG signals

@@ -1,3 +1,5 @@
+# Secrets (LEH_API_KEY) must not end up in an image
+**/.env
 .venv/
 venv/
 build/
