@@ -12,56 +12,28 @@ import sys
 import time
 from pathlib import Path
 
-from .core.session import Session, sha256_of, source_files
-from .export.hdf5_writer import ExportOptions, write_leh
+from .core.process import ProcessOptions, process_recording
 from .export.validator import validate
 from .io import open_recording
 
 EXTS = (".edf", ".bdf", ".rec", ".hea", ".h5", ".hdf5")
 
 
-def pick_lead(path: str, lead: str | None) -> int:
-    with open_recording(path) as r:
-        if lead is None:
-            return r.default_lead().index
-        if lead.isdigit():
-            return int(lead)
-        for l in r.info.leads:
-            if l.name.strip().lower() == lead.strip().lower():
-                return l.index
-        raise SystemExit(f"Lead {lead!r} not found in {path}: {[l.name for l in r.info.leads]}")
-
-
 def harmonize_file(path: str, args) -> Path:
     t0 = time.perf_counter()
-    idx = pick_lead(path, args.lead)
-    s = Session.open(path, idx)
-    try:
-        s.classifier = args.classifier
-        loaded_tw = s.t_wave_rejection
-        s.t_wave_rejection = not args.no_t_wave_rejection
-        if s.has_results() and s.t_wave_rejection != loaded_tw:
-            s.beats = None                      # detector option changed: analyse again
-        if not s.has_results():
-            s.analyse()
-        else:
-            s.relabel(classifier=args.classifier)
-        s.source_sha256 = ";".join(sha256_of(p) for p in source_files(s.info))
-        out_dir = Path(args.out) if args.out else Path(path).parent
-        out_dir.mkdir(parents=True, exist_ok=True)
-        out = write_leh(s, out_dir / f"{Path(path).stem}_harm.h5",
-                        ExportOptions(pseudonymise=not args.no_pseudonymise, date_shift_days=args.date_shift,
-                                      include_sqi=not args.no_sqi))
-        sm = s.results.summary
-        print(f"{Path(path).name}: [{s.classifier}] lead {s.lead.name}, {s.duration_s / 3600:.2f} h, {sm.n_beats} beats, "
-              f"G/M/B {sm.seconds[1] / 3600:.2f}/{sm.seconds[2] / 3600:.2f}/{sm.seconds[3] / 3600:.2f} h "
-              f"-> {out.name} ({time.perf_counter() - t0:.1f} s)")
-        problems = validate(str(out))
-        if problems:
-            print("  VALIDATION PROBLEMS:\n   " + "\n   ".join(problems))
-        return out
-    finally:
-        s.close()
+    out_dir = Path(args.out) if args.out else Path(path).parent
+    out_dir.mkdir(parents=True, exist_ok=True)
+    opts = ProcessOptions(lead=args.lead, classifier=args.classifier,
+                          t_wave_rejection=not args.no_t_wave_rejection, include_sqi=not args.no_sqi,
+                          pseudonymise=not args.no_pseudonymise, date_shift_days=args.date_shift)
+    r = process_recording(path, out_dir / f"{Path(path).stem}_harm.h5", opts)
+    sm = r.summary
+    print(f"{Path(path).name}: [{sm['classifier']}] lead {sm['lead']}, {sm['duration_h']:.2f} h, {sm['n_beats']} beats, "
+          f"G/M/B {sm['hours_good']:.2f}/{sm['hours_medium']:.2f}/{sm['hours_bad']:.2f} h "
+          f"-> {r.output.name} ({time.perf_counter() - t0:.1f} s)")
+    if r.problems:
+        print("  VALIDATION PROBLEMS:\n   " + "\n   ".join(r.problems))
+    return r.output
 
 
 def main(argv=None):

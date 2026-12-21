@@ -5,7 +5,7 @@ from pathlib import Path
 
 from .base import LeadInfo, Reader, SourceInfo  # noqa: F401
 
-SUPPORTED = "ECG recordings (*.edf *.EDF *.bdf *.BDF *.rec *.hea *.dat *.h5 *.hdf5);;EDF/BDF (*.edf *.bdf *.rec);;WFDB (*.hea *.dat);;Harmonized LEH-1.0 (*.h5 *.hdf5)"
+SUPPORTED = "ECG recordings (*.edf *.EDF *.bdf *.BDF *.rec *.hea *.dat *.h5 *.hdf5);;EDF/BDF (*.edf *.bdf *.rec);;WFDB (*.hea *.dat);;HDF5, LEH-1.0 or other layouts (*.h5 *.hdf5)"
 
 
 def open_recording(path: str | Path) -> Reader:
@@ -20,6 +20,10 @@ def open_recording(path: str | Path) -> Reader:
         from .wfdb_reader import WfdbReader
         return WfdbReader(str(p.with_suffix(".hea")))
     if ext in (".h5", ".hdf5"):
-        from .leh import LehReader
-        return LehReader(str(p))
-    raise ValueError(f"Unsupported file type: {p.suffix}. Supported: .edf, .bdf, WFDB (.hea/.dat), LEH-1.0 (.h5)")
+        from .leh import LehReader, NotLehFile
+        try:
+            return LehReader(str(p))
+        except NotLehFile:
+            from .hdf5_generic import Hdf5Reader
+            return Hdf5Reader(str(p))
+    raise ValueError(f"Unsupported file type: {p.suffix}. Supported: .edf, .bdf, WFDB (.hea/.dat), HDF5 (.h5)")

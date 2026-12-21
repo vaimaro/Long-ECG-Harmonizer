@@ -1,6 +1,6 @@
 """Reader for harmonized LEH-1.0 HDF5 files (the application's own export format).
 
-Other HDF5 layouts are not supported in version 1.0.
+Other HDF5 layouts are read by hdf5_generic.Hdf5Reader.
 """
 from __future__ import annotations
 
@@ -29,8 +29,7 @@ class LehReader(Reader):
         f = self._f
         if _s(f.attrs.get("schema", "")) != SCHEMA:
             f.close()
-            raise NotLehFile("This HDF5 file is not a harmonized LEH-1.0 file. "
-                             "Only LEH-1.0 HDF5 files are supported in this version.")
+            raise NotLehFile("This HDF5 file is not a harmonized LEH-1.0 file.")
         ds = f["signal/ECG"]
         a = ds.attrs
         self._gain, self._base = float(a["gain"]), float(a["baseline"])
